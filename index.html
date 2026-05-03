@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API 接口文档</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 上传区域 -->
+    <div id="upload-container" class="upload-container">
+        <div class="upload-box">
+            <h1>API 接口文档生成器</h1>
+            <p class="subtitle">支持 Swagger 2.0 和 OpenAPI 3.0 | 内置接口测试功能</p>
+            
+            <div class="upload-actions">
+                <div class="file-input-wrapper">
+                    <input type="file" id="file-input" accept=".json">
+                    <button class="btn btn-primary">选择 JSON 文件</button>
+                </div>
+                <span class="divider">或</span>
+                <div class="paste-area">
+                    <textarea id="json-paste" placeholder="在此粘贴 OpenAPI JSON 内容..."></textarea>
+                    <button id="paste-btn" class="btn btn-secondary">解析粘贴内容</button>
+                </div>
+            </div>
+            
+            <div class="drop-zone" id="drop-zone">
+                <p>或者将 JSON 文件拖放到此处</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 文档展示区域 -->
+    <div id="doc-container" class="doc-container hidden">
+        <!-- 顶部导航 -->
+        <header class="doc-header">
+            <div class="header-content">
+                <button id="back-btn" class="btn btn-secondary">返回</button>
+                <div class="api-info">
+                    <h1 id="api-title">API 文档</h1>
+                    <span id="api-version" class="version-badge">v1.0.0</span>
+                </div>
+                
+                <div class="env-selector">
+                    <select id="env-select" class="env-select">
+                        <option value="">选择环境</option>
+                    </select>
+                    <button id="env-settings-btn" class="btn btn-icon" title="环境设置">⚙️</button>
+                </div>
+                
+                <div class="header-actions">
+                    <button id="history-btn" class="btn btn-secondary" title="测试历史">
+                        📋 <span id="history-count" class="badge">0</span>
+                    </button>
+                    <button id="toggle-theme" class="btn btn-icon" title="切换主题">🌙</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主体内容 -->
+        <div class="doc-body">
+            <!-- 左侧导航 -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-content">
+                    <div class="search-box">
+                        <input type="text" id="search-input" placeholder="搜索接口...">
+                    </div>
+                    <nav id="nav-tree" class="nav-tree">
+                        <!-- 动态生成的导航树 -->
+                    </nav>
+                </div>
+            </aside>
+
+            <!-- 右侧内容区 -->
+            <main class="main-content" id="main-content">
+                <!-- API 概览 -->
+                <section id="overview-section" class="section overview-section">
+                    <h2>API 概览</h2>
+                    <div class="overview-cards">
+                        <div class="card">
+                            <div class="card-title">基本信息</div>
+                            <div class="card-content" id="overview-info">
+                                <!-- 动态填充 -->
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">服务器</div>
+                            <div class="card-content" id="overview-servers">
+                                <!-- 动态填充 -->
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">当前环境</div>
+                            <div class="card-content" id="current-env-info">
+                                <div class="info-row">
+                                    <span class="info-label">环境</span>
+                                    <span class="info-value" id="current-env-name">未选择</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Base URL</span>
+                                    <span class="info-value" id="current-env-baseurl">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 接口详情 -->
+                <div id="endpoints-container">
+                    <!-- 动态生成的接口详情 -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- 环境设置弹窗 -->
+    <div id="env-modal" class="modal hidden">
+        <div class="modal-overlay" onclick="apiDocRenderer.closeEnvModal()"></div>
+        <div class="modal-content env-modal">
+            <div class="modal-header">
+                <h3>环境设置</h3>
+                <button class="btn btn-icon" onclick="apiDocRenderer.closeEnvModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="env-list" id="env-list">
+                    <!-- 动态生成的环境列表 -->
+                </div>
+                <button id="add-env-btn" class="btn btn-secondary" style="width: 100%; margin-top: 16px;">
+                    ➕ 添加新环境
+                </button>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="apiDocRenderer.closeEnvModal()">关闭</button>
+                <button class="btn btn-primary" onclick="apiDocRenderer.saveEnvSettings()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 测试历史面板 -->
+    <div id="history-panel" class="history-panel hidden">
+        <div class="history-panel-header">
+            <h3>测试历史</h3>
+            <div class="history-actions">
+                <button id="clear-history-btn" class="btn btn-secondary btn-sm">清空</button>
+                <button id="close-history-btn" class="btn btn-icon">✕</button>
+            </div>
+        </div>
+        <div class="history-list" id="history-list">
+            <!-- 动态生成的历史列表 -->
+        </div>
+    </div>
+
+    <!-- 环境编辑表单模板 -->
+    <template id="env-form-template">
+        <div class="env-form">
+            <div class="form-group">
+                <label>环境名称</label>
+                <input type="text" class="env-name-input" placeholder="例如：开发环境">
+            </div>
+            <div class="form-group">
+                <label>Base URL</label>
+                <input type="text" class="env-baseurl-input" placeholder="例如：https://api.example.com">
+            </div>
+            <div class="form-group">
+                <label>变量列表</label>
+                <div class="variables-container">
+                    <!-- 动态生成的变量行 -->
+                </div>
+                <button class="btn btn-secondary btn-sm add-var-btn" style="margin-top: 8px;">
+                    ➕ 添加变量
+                </button>
+            </div>
+        </div>
+    </template>
+
+    <script src="app.js"></script>
+</body>
+</html>
